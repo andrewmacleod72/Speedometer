@@ -1,5 +1,6 @@
 body {
     font-family: Arial, sans-serif;
+    overflow-x: hidden;
 }
 
 .overlay-container {
@@ -19,4 +20,39 @@ body {
 .overlay-container.show {
     display: flex;
     opacity: 1;
+}
+
+#Gallery{
+    border-style: solid;
+    border-color: red;
+    margin: 5px;
+    width: calc(100% - 10px);
+}
+
+.artContainer {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 15px;
+    padding: 5px;
+}
+
+.artItem{
+    border-style: solid;
+    border-color: blue;
+    width: calc(100%/5);
+    text-align: center;
+    flex: 1 1 calc(100% / 5);
+    box-sizing: border-box;
+}
+
+.artItem button{
+    display: block;
+    margin: auto;
+    margin-bottom: 10px;
+}
+
+img{
+    max-width: 50%;
+    max-height: 50%
 }
