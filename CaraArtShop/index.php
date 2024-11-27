@@ -109,7 +109,7 @@
               if (!isset($_GET['page-nr'])){
                 ?>
 
-                 <li class="page-item"><a href="?page-nr=2">Next >></a></li>
+        <li class="page-item"><a class="page-link" href="?page-nr=2">Next >></a></li>
 
         <?php
               } else {
@@ -139,22 +139,22 @@
             <div class="row">
                 <div class="col">
                     <label for="cusName">Name: </label>
-                    <input class="form-control" type="text" name="cusName" placeholder="Enter your name..">
+                    <input class="form-control" type="text" name="cusName" placeholder="Enter your name.." required>
                 </div>
                 <div class="col">
                     <label for="cusEmail">Email: </label>
-                    <input class="form-control" type="text" name="cusEmail" placeholder="Enter email..">
+                    <input class="form-control" type="email" name="cusEmail" placeholder="Enter email.." required>
                 </div>
             </div>
             <br>
             <div class="row">
                 <div class="col">
                     <label for="postAddress">Address: </label>
-                    <input class="form-control" type="text" name="postAddress" placeholder="Enter postal address..">
+                    <input class="form-control" type="text" name="postAddress" placeholder="Enter postal address.." required>
                 </div>
                 <div class="col">
                     <label for="cusPhone">Phone number: </label>
-                    <input class="form-control" type="text" name="cusPhone" placeholder="Enter your phone number..">
+                    <input class="form-control" type="text" name="cusPhone" placeholder="Enter your phone number.." required>
                 </div>
             </div>
             <div class="row mt-4">
@@ -217,10 +217,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST'){
 //    phone number validation
     if (isset($_POST["cusPhone"]) && $_POST["cusPhone"] !== "") {
         $phone = strip_tags($_POST["cusPhone"]);
+        if (preg_match('/^\+?[0-9]{10,15}$/', $phone)) {
+            // number validated
+        } else {
+            $errors[] = "Phone number is invalid.";
+        }
     } else {
         $errors[] = "Phone number is required.";
     }
-
 
 //    address validation
     if (isset($_POST["postAddress"]) && $_POST["postAddress"] !== "") {
@@ -241,12 +245,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST'){
             " VALUES ('$name', '$address', '$phone', '$email', '$artID')";
         $result = $conn->query($sql);
         if ($result){
-            echo "Order placed";
+            echo "<script>alert('Order placed successfully!')</script>";
         } else {
             echo "Order failed to place.";
         }
     } else {
-        echo "You have errors";
+        echo "<script>alert('Unfortunately you have got errors while completing the order form, please re-select painting and try again.')</script>";
     }
 }
 

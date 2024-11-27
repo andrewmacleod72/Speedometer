@@ -45,6 +45,8 @@ $pass = "eegaiSun2mei";// MySQL password
 $dbname = $user;
 $conn = new mysqli($host, $user, $pass, $dbname);
 
+//Error fields
+
 if ($conn->connect_error) {
     die("Connection failed: " . $conn->connect_error);
 }
@@ -133,10 +135,20 @@ if (isset($_POST["submitAddPainting"]) && $_SERVER['REQUEST_METHOD'] === 'POST')
     }
 }
 
+if (isset($_POST["removeOrder"])) {
+    $orderID = $_POST["orderID"];
+    $sql = "DELETE FROM `artOrders` WHERE `orderID` = $orderID";
+    if ($conn->query($sql)) {
+        header("Location: admin.php");
+        exit;
+    }
+}
+
 if (isset($_POST["password"]) && $_POST["password"] === "WeKnowTheGame24") {
     $_SESSION['userLoggedIn'] = true;
 }
 
+//If user is logged in then...
 if (isset($_SESSION['userLoggedIn']) && $_SESSION['userLoggedIn'] === true) {
     $sql = "SELECT * FROM `artOrders`;";
     $result = $conn->query($sql);
@@ -155,33 +167,34 @@ if (isset($_SESSION['userLoggedIn']) && $_SESSION['userLoggedIn'] === true) {
 }
     ?>
 <!--    after correct password, rest of website here-->
+<!--    Add painting form-->
 <div id="addPainting" class="d-flex justify-content-center align-items-center">
     <div class="card p-4 shadow-sm" style="max-width: 400px; width: 100%;">
     <form id="adminForm" method="post" enctype="multipart/form-data" action="admin.php">
         <h2 class="text-center mb-4">Add Painting</h2>
         <div class="mb-3">
         <p>Name
-            <input class="form-control" type="text" name="name" placeholder="Enter name..">
+            <input class="form-control" type="text" name="name" placeholder="Enter name">
         </p>
         </div>
         <div class="mb-3">
         <p>Width
-            <input class="form-control" type="number" min="0" name="width" placeholder="Enter width..">
+            <input class="form-control was-validated" type="number" min="0" name="width" placeholder="Enter width">
         </p>
         </div>
         <div class="mb-3">
         <p>Height
-            <input class="form-control" type="number" min="0" name="height" placeholder="Enter height..">
+            <input class="form-control" type="number" min="0" name="height" placeholder="Enter height">
         </p>
         </div>
         <div class="mb-3">
         <p>Price(£)
-            <input class="form-control" type="number" min="0" name="price" placeholder="Enter price..">
+            <input class="form-control" type="number" min="0" name="price" placeholder="Enter price">
         </p>
         </div>
         <div class="mb-3">
         <p>Description
-            <input class="form-control" type="text" name="description" placeholder="Enter description..">
+            <input class="form-control" type="text" name="description" placeholder="Enter description">
         </p>
         </div>
         <div class="mb-3">
@@ -195,6 +208,7 @@ if (isset($_SESSION['userLoggedIn']) && $_SESSION['userLoggedIn'] === true) {
     </form>
     </div>
 </div>
+<!--    Order table-->
 <h3>Orders</h3>
 <table class="table table-striped table-hover">
     <thead>
@@ -209,6 +223,7 @@ if (isset($_SESSION['userLoggedIn']) && $_SESSION['userLoggedIn'] === true) {
     </tr>
     </thead>
      <?php
+//     Prints orders in rows with remove button - > removes order from website and database
     if ($result->num_rows > 0) {
         while ($row = $result->fetch_assoc()) {
             echo "<tr>" .
@@ -218,14 +233,24 @@ if (isset($_SESSION['userLoggedIn']) && $_SESSION['userLoggedIn'] === true) {
                 "<td>" . $row["cusNumber"] . "</td>" .
                 "<td>" . $row["cusEmail"] . "</td>" .
                 "<td>" . $row["artID"] . "</td>" .
-                "<td>" . "<button class='btn btn-danger' type='submit' name='removeOrder'>Remove</button>" . "</td>" .
+                "<td>" .
+                "<form method='post' action='admin.php' style='display:inline;'>" .
+                "<input type='hidden' name='orderID' value='" . $row["orderID"] . "'>" .
+                "<button class='btn btn-danger' type='submit' name='removeOrder'>Remove</button>" .
+                "</form>" .
+                "</td>" .
                 "</tr>";
         }
-    }
     } else {
         ?>
+<!--            If no orders have been placed, the below h2 tag is displayed-->
+        <h2 class="text-center mb-4">No current orders have been placed.</h2>
+        <?php
+    }
+} else {
+    ?>
         </table>
-
+<!--    Login form displayed while user session isn't true (i.e when user isn't logged in)-->
     <div id="loginForm" class="d-flex justify-content-center align-items-center vh-100">
         <div class="card p-4 shadow-sm" style="max-width: 400px; width: 100%;">
             <h2 class="text-center mb-4">Login</h2>
@@ -245,7 +270,5 @@ if (isset($_SESSION['userLoggedIn']) && $_SESSION['userLoggedIn'] === true) {
     //Disconnect
     $conn->close();
     ?>
-
-<!--No footer?-->
 </body>
 </html>
